@@ -1,157 +1,191 @@
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Collections;
 
 public class GrafoMatrizAdjacencia extends Grafo {
 
-    private HashMap<String, Integer> hashMap;
-    private ArrayList<ArrayList<Integer>> matrix;
+    private HashMap<String, Integer> hashMap;// vai armazenar os vértices(string) associados a seus indices na
+                                             // tabela(int)
+    private ArrayList<ArrayList<Integer>> matrix;// guarda a existencia de arestas de fato
 
     public GrafoMatrizAdjacencia() {
-        matrix = new ArrayList<>();
-        hashMap = new HashMap<>();
+        matrix = new ArrayList<ArrayList<Integer>>();
+        hashMap = new HashMap<String, Integer>();
     }
 
     @Override
     public void adicionarVertice(String vertice) {
-        if (hashMap.containsKey(vertice)) {
+        if (vertice == null) { // verifica se entrada é vazia
             return;
         }
 
-        int newIndex = matrix.size();
+        if (hashMap.containsKey(vertice)) {// verifica se vertice ja existe
+            return;
+        }
+
+        int newIndex = matrix.size();// index do novo vertice
         hashMap.put(vertice, newIndex);
 
-        for (ArrayList<Integer> row : matrix) {
+        for (ArrayList<Integer> row : matrix) {// adiciona um novo item por linha
             row.add(0);
         }
 
-        ArrayList<Integer> newRow = new ArrayList<>();
+        ArrayList<Integer> newRow = new ArrayList<Integer>();// adiciona um novo linha zerada no final
         for (int i = 0; i <= newIndex; i++) {
             newRow.add(0);
         }
-        matrix.add(newRow);
-    };
 
+        matrix.add(newRow);
+    }
+
+    @Override
     public void removerVertice(String vertice) {
-        Integer index = hashMap.get(vertice);
-        if (index == null) {
+        Integer index = hashMap.get(vertice);// pega index do vertice
+
+        if (index == null) { // se nao estiver nao faz nada
             return;
         }
-        matrix.remove((int) index);
-        for (ArrayList<Integer> row : matrix) {
+
+        matrix.remove((int) index); // tira a linha respectiva
+
+        for (ArrayList<Integer> row : matrix) {// tira a coluna respectiva
             row.remove((int) index);
         }
+
         hashMap.remove(vertice);
-        for (String verticeAntigo : hashMap.keySet()) {
+
+        for (String verticeAntigo : hashMap.keySet()) { // arruma o indice dos vertices no hashMap
             if (hashMap.get(verticeAntigo) > index) {
                 hashMap.put(verticeAntigo, hashMap.get(verticeAntigo) - 1);
             }
         }
-
-    };
+    }
 
     @Override
     public void adicionarAresta(String origem, String destino) {
-        if (!hashMap.containsKey(origem)) {
+        if (origem == null || destino == null) {
+            return;
+        }
+
+        if (!hashMap.containsKey(origem)) {// adiciona vertices caso algum dos dois nao exista
             this.adicionarVertice(origem);
         }
+
         if (!hashMap.containsKey(destino)) {
             this.adicionarVertice(destino);
         }
 
-        int i = hashMap.get(origem);
+        int i = hashMap.get(origem); // pega os indices dos vertices na matriz
         int j = hashMap.get(destino);
 
-        matrix.get(i).set(j, 1); // nao faz verificacao porque ia gastar mais duas funçoes por chamada
+        matrix.get(i).set(j, 1); // seta as arestas como existentes na matriz
         matrix.get(j).set(i, 1);
-
-    };
+    }
 
     @Override
     public void removerAresta(String origem, String destino) {
         if (!hashMap.containsKey(origem) || !hashMap.containsKey(destino)) {
-            throw new IllegalArgumentException("Vertex does not exist");
+            return;
         }
 
         int i = hashMap.get(origem);
-        int j = hashMap.get(destino);
+        int j = hashMap.get(destino); // pega indices dos vertices
 
-        matrix.get(i).set(j, 0);
+        matrix.get(i).set(j, 0); // seta para 0 na matriz
         matrix.get(j).set(i, 0);
-    };
+    }
 
     @Override
     public boolean existeVertice(String vertice) {
         return hashMap.containsKey(vertice);
-    };
+    }
 
     @Override
     public boolean existeAresta(String origem, String destino) {
         if (!hashMap.containsKey(origem) || !hashMap.containsKey(destino)) {
-            return false;
+            return false; // checa se vertices existem
         }
 
         int i = hashMap.get(origem);
         int j = hashMap.get(destino);
 
-        if (matrix.get(i).get(j) == 1 && matrix.get(j).get(i) == 1) {
-            return true;
-        }
-        return false;
-    };
+        return matrix.get(i).get(j) == 1 && matrix.get(j).get(i) == 1; // verifica se ambos os vertices na tabela(duas
+                                                                       // direçoes) existem
+    }
 
     @Override
     public int grau(String vertice) {
-        int index = hashMap.size();
+        if (!hashMap.containsKey(vertice)) {
+            return -1;
+        }
+
         int verticeIndex = hashMap.get(vertice);
         int contador = 0;
 
-        for (int i = 0; i <= index; i++) {
+        for (int i = 0; i < matrix.size(); i++) {// checa em todas as linhas se existe aresta entre a linha i e o
+                                                 // vertice pedido
             if (matrix.get(i).get(verticeIndex) == 1) {
                 contador++;
             }
         }
+
         return contador;
-    };
+    }
 
     @Override
     public int ordem() {
-        return hashMap.size();
+        return hashMap.size(); // n de vertices
     }
 
     @Override
     public int tamanho() {
-        int size = hashMap.size();
         int contador = 0;
-        for (int i = 0; i <= size; i++) {
-            for (int j = i + 1; j <= size; j++) {
+
+        for (int i = 0; i < matrix.size(); i++) {
+            // checa o triangulo de cima da matriz, contabiliza quando
+            // houver aresta
+            for (int j = i + 1; j < matrix.size(); j++) {
                 if (matrix.get(i).get(j) == 1) {
                     contador++;
                 }
             }
         }
+
         return contador;
     }
 
     @Override
     public String toString() {
-        StringBuilder sb = new StringBuilder();
+        StringBuilder sb = new StringBuilder(); // string builder do res final
 
         sb.append("graph {\n");
 
-        String[] vertices = new String[hashMap.size()];
+        ArrayList<String> verticesOrdenados = new ArrayList<String>(hashMap.keySet());
+        Collections.sort(verticesOrdenados); // salva e ordena a lista dos vertices
 
-        // index -> vertex name
-        for (String vertex : hashMap.keySet()) {
-            vertices[hashMap.get(vertex)] = vertex;
+        // primeiro imprime os vertices isolados em ordem alfabética
+        for (String vertice : verticesOrdenados) {
+            if (grau(vertice) == 0) {
+                sb.append("    \"")
+                        .append(vertice)
+                        .append("\";\n");
+            }
         }
 
-        for (int i = 0; i < matrix.size(); i++) {
-            for (int j = i + 1; j < matrix.size(); j++) {
-                if (matrix.get(i).get(j) == 1) {
+        // depois imprime as arestas em ordem alfabetica
+        for (int i = 0; i < verticesOrdenados.size(); i++) {
+            for (int j = i + 1; j < verticesOrdenados.size(); j++) {
+                String origem = verticesOrdenados.get(i);
+                String destino = verticesOrdenados.get(j);
+
+                int origemIndex = hashMap.get(origem);
+                int destinoIndex = hashMap.get(destino);
+
+                if (matrix.get(origemIndex).get(destinoIndex) == 1) {
                     sb.append("    \"")
-                            .append(vertices[i])
+                            .append(origem)
                             .append("\" -- \"")
-                            .append(vertices[j])
+                            .append(destino)
                             .append("\";\n");
                 }
             }
@@ -160,6 +194,5 @@ public class GrafoMatrizAdjacencia extends Grafo {
         sb.append("}");
 
         return sb.toString();
-
     }
 }

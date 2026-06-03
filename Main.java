@@ -4,12 +4,11 @@ public class Main {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
 
-        // grafoLista = new GrafoListaAdjacencia();
+        GrafoListaAdjacencia grafoLista = new GrafoListaAdjacencia();
         GrafoMatrizAdjacencia grafoMatriz = new GrafoMatrizAdjacencia();
-        // GrafoPonderadoMatrizAdjacencia grafoPonderado = new
-        // GrafoPonderadoMatrizAdjacencia();
+        GrafoPonderadoMatrizAdjacencia grafoPonderado = new GrafoPonderadoMatrizAdjacencia();
 
-        while (true) {
+        while (sc.hasNextLine()) {
             String linha = sc.nextLine().trim();
             String v1 = null;
             String v2 = null;
@@ -32,20 +31,31 @@ public class Main {
                 case "i":
 
                     grafoMatriz.adicionarAresta(v1, v2);
-                    // colocar outros tipos
+                    grafoLista.adicionarAresta(v1, v2);
+                    grafoPonderado.adicionarAresta(v1, v2, i);
                     break;
 
                 case "d":
                     if (partes.length == 2) {
                         grafoMatriz.removerVertice(v1);
+                        grafoLista.removerVertice(v1);
+                        grafoPonderado.removerVertice(v1);
                     }
                     if (partes.length == 3) {
                         grafoMatriz.removerAresta(v1, v2);
+                        grafoLista.removerAresta(v1, v2);
+                        grafoPonderado.removerAresta(v1, v2);
                     }
                     break;
 
                 case "p":
+                    System.out.println("Lista de Adjacencia");
+                    System.out.println(grafoLista.toString());
+                    System.out.println("Matriz de Adjacencia");
                     System.out.println(grafoMatriz.toString());
+                    System.out.println("Ponderado - Matriz de Adjacencia");
+                    System.out.println(grafoPonderado.toString());
+
                     break;
                 default:
                     break;
