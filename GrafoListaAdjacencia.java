@@ -100,4 +100,28 @@ public class GrafoListaAdjacencia implements Grafo {
         // Retornar o número de arestas no grafo
         return this.tamanho;
     }
+
+    // Método para representar o grafo como uma string compatível com o Graphviz
+    public String toString(){
+        // Criando listas para armazenar os vértices e as arestas do grafo em ordem alfabética
+        List<String> origens = new ArrayList<String>(adjacencias.keySet());
+        Collections.sort(origens);
+        for (String origem: origens){
+            List<String> destinos = new ArrayList<String>(adjacencias.get(origem));
+            Collections.sort(destinos);
+        }
+
+        StringBuilder sb = new StringBuilder();
+
+        sb.append("graph {\n");
+        for (String origem: origens){
+            for (String destino: adjacencias.get(origem)){
+                if (origem.compareTo(destino) < 0){
+                    sb.append("    " + "\"" + origem + "\"" + " -- " + "\"" + destino + "\"" + ";\n");
+                }
+            }
+        }
+        sb.append("}");
+        return sb.toString();
+    }
 }
